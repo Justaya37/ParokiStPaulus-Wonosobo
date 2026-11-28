@@ -55,7 +55,7 @@
     </div>
 
     <div>
-        {{ $agendas->links() }}
+        {{ $agendas->links('vendor.pagination.paroki') }}
     </div>
 </div>
 @endsection

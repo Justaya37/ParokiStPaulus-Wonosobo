@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="hero-paroki" style="background-image: linear-gradient(to right, rgba(35, 23, 16, 0.75) 0%, rgba(53, 38, 28, 0.65) 50%, rgba(40, 28, 20, 0.40) 100%), url('{{ asset('images/gereja-tampak-depan.jpg') }}'); background-size: cover; background-position: center center; background-repeat: no-repeat;">
+<section class="hero-paroki" style="background-image: linear-gradient(to right, rgba(92, 31, 31, 0.85) 0%, rgba(124, 45, 45, 0.70) 50%, rgba(74, 50, 34, 0.45) 100%), url('{{ asset('images/gereja-tampak-depan.jpg') }}'); background-size: cover; background-position: center center; background-repeat: no-repeat;">
     <div class="container" style="position: relative; z-index: 2;">
         <div style="max-width: 800px;">
             <div style="display: inline-block; background-color: rgba(182, 154, 104, 0.25); border: 1px solid var(--color-accent); padding: 0.35rem 0.85rem; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 600; color: #F5EADB; margin-bottom: 1rem; letter-spacing: 0.05em; backdrop-filter: blur(4px);">

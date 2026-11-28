@@ -21,6 +21,11 @@ class DashboardController extends Controller
     {
         $user = auth()->user();
 
+        // Role Romo Paroki dibatasi khusus modul Renungan
+        if ($user->isRomoParoki()) {
+            return redirect()->route('romo.renungan.index');
+        }
+
         $stats = [
             'total_jadwal' => JadwalEkaristi::aktif()->count(),
             'total_lingkungan' => Lingkungan::count(),

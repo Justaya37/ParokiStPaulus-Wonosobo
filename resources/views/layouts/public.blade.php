@@ -10,6 +10,10 @@
     <link rel="stylesheet" href="{{ asset('css/paroki-theme.css') }}?v={{ file_exists(public_path('css/paroki-theme.css')) ? filemtime(public_path('css/paroki-theme.css')) : time() }}">
     <!-- Inline helpers for mobile navigation & icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet.js CSS for OpenStreetMap Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet.js Script -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     
     <style>
         /* Responsive Mobile Header & Navigation Enforcement */
@@ -64,7 +68,7 @@
                 background-color: #ffffff !important;
                 border-top: 1px solid var(--color-border) !important;
                 border-bottom: 1px solid var(--color-border) !important;
-                box-shadow: 0 14px 28px rgba(53, 40, 32, 0.16), 0 4px 10px rgba(53, 40, 32, 0.08) !important;
+                box-shadow: 0 14px 28px rgba(46, 34, 31, 0.16), 0 4px 10px rgba(46, 34, 31, 0.08) !important;
                 padding: 0.85rem 1.25rem 1.25rem !important;
                 flex-direction: column !important;
                 align-items: stretch !important;
@@ -83,8 +87,13 @@
                 padding: 0.65rem 0.85rem !important;
                 font-size: 0.925rem !important;
                 border-radius: var(--radius-md) !important;
-                border-bottom: 1px solid rgba(221, 209, 194, 0.35) !important;
+                border-bottom: 1px solid var(--color-border) !important;
                 text-align: left !important;
+            }
+            .navbar-nav .nav-link.active {
+                color: #7C2D2D !important;
+                background-color: #F4EBDC !important;
+                font-weight: 600 !important;
             }
             .navbar-nav .nav-link:last-of-type {
                 border-bottom: none !important;
@@ -162,12 +171,18 @@
 </head>
 <body>
     <!-- Top Bar -->
+    @php
+        $waDisplay = $profilParoki?->whatsapp ?? '0812-3456-7890';
+        $waLink = $profilParoki?->whatsapp_link ?? 'https://wa.me/6281234567890?text=' . urlencode('Halo Sekretariat Paroki Santo Paulus Wonosobo, saya ingin bertanya...');
+    @endphp
     <div class="paroki-topbar">
         <div class="container topbar-container">
             <div class="topbar-contacts">
-                <span class="topbar-phone"><i class="fa-solid fa-phone" style="margin-right: 0.35rem; color: var(--color-accent);"></i> (0286) 321xxx</span>
-                <span class="topbar-wa"><i class="fa-brands fa-whatsapp" style="margin-right: 0.35rem; color: #4ade80;"></i> 0812-3456-7890</span>
-                <span class="topbar-address"><i class="fa-solid fa-location-dot" style="margin-right: 0.35rem; color: var(--color-accent);"></i> Jl. Letjen S. Parman No. 2, Wonosobo</span>
+                <span class="topbar-phone"><i class="fa-solid fa-phone" style="margin-right: 0.35rem; color: var(--color-accent);"></i> {{ $profilParoki?->telepon ?? '(0286) 321xxx' }}</span>
+                <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="topbar-wa topbar-wa-link" title="Hubungi Sekretariat via WhatsApp">
+                    <i class="fa-brands fa-whatsapp" style="margin-right: 0.35rem; color: #4ade80;"></i> {{ $waDisplay }}
+                </a>
+                <span class="topbar-address"><i class="fa-solid fa-location-dot" style="margin-right: 0.35rem; color: var(--color-accent);"></i> {{ $profilParoki?->alamat_singkat ?? 'Jl. Pemuda No. 10, Wonosobo Timur' }}</span>
             </div>
             <div class="topbar-auth">
                 @auth
@@ -202,7 +217,7 @@
                 <a href="{{ route('public.index') }}" class="nav-link {{ request()->routeIs('public.index') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ route('public.profil') }}" class="nav-link {{ request()->routeIs('public.profil') ? 'active' : '' }}">Profil & Sejarah</a>
                 <a href="{{ route('public.pastor') }}" class="nav-link {{ request()->routeIs('public.pastor') ? 'active' : '' }}">Pastor</a>
-                <a href="{{ route('public.jadwal') }}" class="nav-link {{ request()->routeIs('public.jadwal') ? 'active' : '' }}" style="font-weight: 600; color: var(--color-primary);">Jadwal Misa</a>
+                <a href="{{ route('public.jadwal') }}" class="nav-link {{ request()->routeIs('public.jadwal') ? 'active' : '' }}">Jadwal Misa</a>
                 <a href="{{ route('public.agenda') }}" class="nav-link {{ request()->routeIs('public.agenda*') ? 'active' : '' }}">Agenda</a>
                 <a href="{{ route('public.berita') }}" class="nav-link {{ request()->routeIs('public.berita*') ? 'active' : '' }}">Berita</a>
                 <a href="{{ route('public.renungan') }}" class="nav-link {{ request()->routeIs('public.renungan*') ? 'active' : '' }}">Renungan</a>
@@ -279,16 +294,32 @@
                 <!-- Col 3: Contact & Sekretariat -->
                 <div>
                     <h4 style="font-size: 1.15rem;">Sekretariat Paroki</h4>
-                    <p style="font-size: 0.9rem; line-height: 1.7; color: #D1C5B6;">
-                        <i class="fa-solid fa-location-dot" style="color: var(--color-accent); margin-right: 0.5rem;"></i> Jl. Letjen S. Parman No. 2, Wonosobo 56311<br>
-                        <i class="fa-solid fa-phone" style="color: var(--color-accent); margin-right: 0.5rem;"></i> (0286) 321xxx<br>
-                        <i class="fa-solid fa-envelope" style="color: var(--color-accent); margin-right: 0.5rem;"></i> sekretariat@parokiwonosobo.org<br>
-                        <i class="fa-brands fa-whatsapp" style="color: #4ade80; margin-right: 0.5rem;"></i> 0812-3456-7890
+                    <p style="font-size: 0.9rem; line-height: 1.7; color: #E8DCD2;">
+                        <i class="fa-solid fa-location-dot" style="color: var(--color-accent); margin-right: 0.5rem;"></i> {{ $profilParoki?->alamat ?? 'Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311 (sekitar 500 meter di utara Alun-Alun Wonosobo)' }}<br>
+                        <i class="fa-solid fa-phone" style="color: var(--color-accent); margin-right: 0.5rem;"></i> {{ $profilParoki?->telepon ?? '(0286) 321xxx' }}<br>
+                        <i class="fa-solid fa-envelope" style="color: var(--color-accent); margin-right: 0.5rem;"></i> {{ $profilParoki?->email ?? 'sekretariat@parokiwonosobo.org' }}<br>
+                        <a href="{{ $waLink }}" target="_blank" rel="noopener noreferrer" class="footer-wa-link" title="Hubungi Sekretariat Paroki via WhatsApp">
+                            <i class="fa-brands fa-whatsapp" style="color: #4ade80;"></i> {{ $waDisplay }}
+                        </a>
                     </p>
-                    <div style="margin-top: 1rem; font-size: 0.85rem; color: #A69787;">
+                    <div style="margin-top: 0.85rem; font-size: 0.825rem; color: #C9BDB2;">
                         Jam Layanan Sekretariat:<br>
-                        Senin - Sabtu: 08.00 - 14.00 WIB<br>
-                        Minggu: 08.00 - 12.00 WIB
+                        Senin - Sabtu: 08.00 - 14.00 WIB | Minggu: 08.00 - 12.00 WIB
+                    </div>
+
+                    <!-- Peta Interaktif Leaflet.js / OpenStreetMap -->
+                    <div style="margin-top: 1rem;">
+                        <div style="font-size: 0.825rem; font-weight: 600; color: var(--color-accent); margin-bottom: 0.35rem;">
+                            <i class="fa-solid fa-location-dot"></i> Peta Lokasi Gereja:
+                        </div>
+                        <div class="footer-map-box">
+                            <div id="footerMap" style="height: 160px; width: 100%;"></div>
+                        </div>
+                        <div style="margin-top: 0.5rem;">
+                            <a href="https://www.google.com/maps/search/?api=1&query=Gereja+Katolik+Santo+Paulus+Wonosobo+Jl.+Pemuda+No.10+Wonosobo" target="_blank" rel="noopener noreferrer" class="btn-paroki btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.775rem; padding: 0.35rem 0.75rem; background-color: var(--color-accent); color: #1E120D; font-weight: 600; border-radius: var(--radius-sm); text-decoration: none;">
+                                <i class="fa-solid fa-map-location-dot"></i> Buka di Google Maps
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -374,6 +405,41 @@
                 if (menuIcon) {
                     menuIcon.classList.remove('fa-xmark');
                     menuIcon.classList.add('fa-bars');
+                }
+            }
+        });
+
+        // Initialize Leaflet Map for OpenStreetMap (Footer)
+        document.addEventListener('DOMContentLoaded', function () {
+            const footerMapEl = document.getElementById('footerMap');
+            if (footerMapEl && typeof L !== 'undefined') {
+                try {
+                    const lat = -7.3585;
+                    const lng = 109.9015;
+                    const footerMap = L.map('footerMap', {
+                        scrollWheelZoom: false,
+                        attributionControl: false
+                    }).setView([lat, lng], 16);
+
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19
+                    }).addTo(footerMap);
+
+                    const marker = L.marker([lat, lng]).addTo(footerMap);
+                    marker.bindPopup(
+                        '<div style="text-align:center;">' +
+                        '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
+                        '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
+                        '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No. 10, Wonosobo</span>' +
+                        '</div>'
+                    );
+
+                    // Re-invalidate size to ensure clean render inside flex/grid containers
+                    setTimeout(() => {
+                        footerMap.invalidateSize();
+                    }, 400);
+                } catch (err) {
+                    console.warn('Leaflet map initialization warning:', err);
                 }
             }
         });

@@ -10,6 +10,9 @@ class AuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
+            if (Auth::user()->isRomoParoki()) {
+                return redirect()->route('romo.renungan.index');
+            }
             return redirect()->route('dashboard.index');
         }
 
@@ -44,7 +47,9 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard.index'))
+            $targetRoute = $user->isRomoParoki() ? route('romo.renungan.index') : route('dashboard.index');
+
+            return redirect()->intended($targetRoute)
                 ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
 

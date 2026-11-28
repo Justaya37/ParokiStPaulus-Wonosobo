@@ -54,7 +54,7 @@
     </div>
 
     <div>
-        {{ $renungans->links() }}
+        {{ $renungans->links('vendor.pagination.paroki') }}
     </div>
 </div>
 @endsection

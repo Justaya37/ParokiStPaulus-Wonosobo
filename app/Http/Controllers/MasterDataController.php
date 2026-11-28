@@ -24,7 +24,7 @@ class MasterDataController extends Controller
     {
         $profil = ProfilParoki::firstOrCreate(['id' => 1], [
             'nama_paroki' => 'Paroki Santo Paulus Wonosobo',
-            'alamat' => 'Jl. Letjen S. Parman No. 2, Wonosobo',
+            'alamat' => 'Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311 (sekitar 500 meter di utara Alun-Alun Wonosobo)',
         ]);
         return view('master.profil', compact('profil'));
     }

@@ -48,7 +48,7 @@
     </div>
 
     <div>
-        {{ $beritas->links() }}
+        {{ $beritas->links('vendor.pagination.paroki') }}
     </div>
 </div>
 @endsection

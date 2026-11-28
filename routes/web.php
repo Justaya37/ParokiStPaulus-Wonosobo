@@ -100,9 +100,9 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
     });
 
     // ==========================================
-    // C. SHARED DATA MASTER PAROKI (ADMIN & ROMO)
+    // C. DATA MASTER PAROKI (ADMIN SEKRETARIAT)
     // ==========================================
-    Route::middleware(['role:admin_sekretariat,romo_paroki'])->prefix('master-data')->name('master.')->group(function () {
+    Route::middleware(['role:admin_sekretariat'])->prefix('master-data')->name('master.')->group(function () {
         // Profil
         Route::get('/profil-paroki', [MasterDataController::class, 'profil'])->name('profil');
         Route::put('/profil-paroki', [MasterDataController::class, 'profilUpdate'])->name('profil.update');

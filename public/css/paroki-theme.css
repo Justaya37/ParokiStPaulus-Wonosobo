@@ -1,32 +1,39 @@
 /* ==========================================================================
    THEME STYLESHEET: Website Profil & Sistem Informasi Paroki Santo Paulus Wonosobo
-   Palette: Warm Earth Tone — Elegant, Calm, and Spiritual
+   Palette: Warm Earth Tone (Maroon, Espresso, Emas Perunggu, Krem Gading)
+   Primary: #7C2D2D (Maroon), Dark: #5C1F1F, Light: #9B3B3B
+   Secondary: #4A3222 (Cokelat Espresso), Hover: #382417
+   Accent: #B5832E (Emas Perunggu), Hover: #9A6D22
+   Background: #F8F4EE (Krem Gading), Surface: #F4EBDC (Krem Emas Lembut)
+   Text: #3D2E24 (Primary), #5C4A3E (Secondary)
    ========================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
 
 :root {
-  --color-primary: #5B4032;
-  --color-primary-hover: #452F24;
-  --color-secondary: #80634E;
-  --color-secondary-hover: #694F3C;
-  --color-accent: #B69A68;
-  --color-accent-hover: #9E8354;
-  --color-bg: #F7F3EC;
-  --color-surface: #EAE1D4;
-  --color-text-primary: #352820;
-  --color-text-secondary: #786D63;
-  --color-border: #DDD1C2;
-  --color-white: #FFFEFC;
+  --color-primary: #7C2D2D;
+  --color-primary-dark: #5C1F1F;
+  --color-primary-light: #9B3B3B;
+  --color-primary-hover: #5C1F1F;
+  --color-secondary: #4A3222;
+  --color-secondary-hover: #382417;
+  --color-accent: #B5832E;
+  --color-accent-hover: #9A6D22;
+  --color-bg: #F8F4EE;
+  --color-surface: #F4EBDC;
+  --color-text-primary: #3D2E24;
+  --color-text-secondary: #5C4A3E;
+  --color-border: #E5D9C8;
+  --color-white: #FFFFFF;
   
-  --color-success: #2E5E35;
-  --color-success-bg: #E8F3E9;
+  --color-success: #6B4C22;
+  --color-success-bg: #F4EBDC;
   --color-warning: #9A6014;
   --color-warning-bg: #FEF5E7;
   --color-danger: #A8382B;
   --color-danger-bg: #FDF0ED;
-  --color-info: #2B4A6F;
-  --color-info-bg: #E8EFF5;
+  --color-info: #7C2D2D;
+  --color-info-bg: #F6E8E8;
 
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -36,9 +43,9 @@
   --radius-lg: 12px;
   --radius-xl: 16px;
   
-  --shadow-sm: 0 1px 3px rgba(53, 40, 32, 0.06);
-  --shadow-md: 0 4px 14px rgba(53, 40, 32, 0.08);
-  --shadow-lg: 0 10px 25px rgba(53, 40, 32, 0.12);
+  --shadow-sm: 0 1px 3px rgba(46, 34, 31, 0.06);
+  --shadow-md: 0 4px 14px rgba(46, 34, 31, 0.08);
+  --shadow-lg: 0 10px 25px rgba(46, 34, 31, 0.12);
 }
 
 * {
@@ -102,18 +109,35 @@ img {
 
 /* Header & Navbar */
 .paroki-topbar {
-  background-color: var(--color-primary-hover);
-  color: #E2D9CF;
+  background-color: var(--color-primary-dark);
+  color: #F4ECE6;
   font-size: 0.825rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .paroki-topbar a {
-  color: #E2D9CF;
+  color: #F4ECE6;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
 .paroki-topbar a:hover {
   color: var(--color-accent);
+}
+
+.topbar-wa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #F4ECE6;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.topbar-wa-link:hover {
+  color: #4ade80 !important;
+  transform: translateY(-1px);
 }
 
 .topbar-container {
@@ -216,9 +240,15 @@ img {
   white-space: nowrap;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover {
   color: var(--color-primary);
   background-color: var(--color-surface);
+}
+
+.nav-link.active {
+  color: #7C2D2D !important;
+  background-color: #F4EBDC !important;
+  font-weight: 600 !important;
 }
 
 /* Dropdown Navigation */
@@ -349,9 +379,9 @@ img {
   position: relative;
   background-image: linear-gradient(
     to right,
-    rgba(35, 23, 16, 0.75) 0%,
-    rgba(53, 38, 28, 0.65) 50%,
-    rgba(40, 28, 20, 0.40) 100%
+    rgba(92, 31, 31, 0.85) 0%,
+    rgba(124, 45, 45, 0.70) 50%,
+    rgba(74, 50, 34, 0.45) 100%
   ), url('../images/gereja-tampak-depan.jpg');
   background-size: cover;
   background-position: center center;
@@ -370,7 +400,7 @@ img {
 }
 
 .hero-paroki p {
-  color: #F7F3EC;
+  color: #FAF7F2;
   font-size: 1.15rem;
   max-width: 680px;
   margin-bottom: 2rem;
@@ -419,29 +449,46 @@ img {
 .btn-primary {
   background-color: var(--color-primary);
   color: var(--color-white);
+  border: 1.5px solid var(--color-primary);
 }
 .btn-primary:hover {
-  background-color: var(--color-secondary);
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
   color: var(--color-white);
 }
 
 .btn-secondary {
-  background-color: var(--color-surface);
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
+  background-color: #FFFFFF;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
 }
 .btn-secondary:hover {
-  background-color: var(--color-border);
-  color: var(--color-text-primary);
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  border-color: var(--color-primary);
+}
+
+.btn-espresso {
+  background-color: var(--color-secondary);
+  color: var(--color-white);
+  border: 1.5px solid var(--color-secondary);
+}
+.btn-espresso:hover {
+  background-color: var(--color-secondary-hover);
+  color: var(--color-white);
+  border-color: var(--color-secondary-hover);
 }
 
 .btn-accent {
   background-color: var(--color-accent);
-  color: var(--color-white);
+  color: #FFFFFF !important;
+  font-weight: 600;
+  border: 1.5px solid var(--color-accent);
 }
 .btn-accent:hover {
   background-color: var(--color-accent-hover);
-  color: var(--color-white);
+  border-color: var(--color-accent-hover);
+  color: #FFFFFF !important;
 }
 
 .btn-danger {
@@ -470,24 +517,45 @@ img {
 }
 
 .badge-published {
-  background-color: var(--color-success-bg);
-  color: var(--color-success);
+  background-color: #F6E8E8;
+  color: #7C2D2D;
+  border: 1px solid #ECCACA;
 }
 
 .badge-draft {
-  background-color: var(--color-warning-bg);
-  color: var(--color-warning);
+  background-color: #FBF0DC;
+  color: #7A5214;
+  border: 1px solid #ECD4A8;
 }
 
 .badge-utama {
-  background-color: var(--color-surface);
-  color: var(--color-primary);
-  border: 1px solid var(--color-border);
+  background-color: #F6E8E8;
+  color: #7C2D2D;
+  border: 1px solid #E8C8C8;
 }
 
 .badge-stasi {
-  background-color: var(--color-info-bg);
-  color: var(--color-info);
+  background-color: #F4EBDC;
+  color: #6B4C22;
+  border: 1px solid #E5D5BC;
+}
+
+.badge-krem {
+  background-color: #F4EBDC;
+  color: #6B4C22;
+  border: 1px solid #E5D5BC;
+}
+
+.badge-maroon {
+  background-color: #F6E8E8;
+  color: #7C2D2D;
+  border: 1px solid #ECCACA;
+}
+
+.badge-gold {
+  background-color: #F4EBDC;
+  color: #6B4C22;
+  border: 1px solid #E5D5BC;
 }
 
 /* Table */
@@ -560,7 +628,7 @@ img {
 
 .dashboard-sidebar {
   width: 260px;
-  background-color: var(--color-primary);
+  background-color: var(--color-primary-dark);
   color: #EDE4D8;
   flex-shrink: 0;
   display: flex;
@@ -587,16 +655,17 @@ img {
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.9rem;
-  color: #DFD5C7;
+  color: #EFE4DC;
   border-radius: var(--radius-md);
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
+  transition: all 0.2s ease;
 }
 
 .sidebar-link:hover, .sidebar-link.active {
   color: var(--color-white);
-  background-color: var(--color-secondary);
+  background-color: var(--color-primary);
 }
 
 .dashboard-main {
@@ -646,8 +715,8 @@ img {
 
 /* Footer */
 .paroki-footer {
-  background-color: #2F2119;
-  color: #DDD1C2;
+  background-color: #2D1414;
+  color: #E8DCD2;
   padding: 3.5rem 0 1.5rem 0;
   border-top: 3px solid var(--color-accent);
 }
@@ -658,7 +727,53 @@ img {
 }
 
 .paroki-footer a {
-  color: #CFC3B3;
+  color: #DFCFBF;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.paroki-footer a:hover {
+  color: var(--color-white);
+}
+
+.footer-wa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #DFCFBF !important;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.footer-wa-link:hover {
+  color: #4ade80 !important;
+  transform: translateX(2px);
+}
+
+/* Leaflet Map Widget in Footer & Profil */
+.footer-map-box {
+  margin-top: 0.85rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid rgba(196, 154, 69, 0.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.leaflet-container {
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 4px 14px rgba(46, 34, 31, 0.2) !important;
+}
+
+.leaflet-popup-content {
+  font-size: 0.85rem !important;
+  line-height: 1.4 !important;
+  color: var(--color-text-primary) !important;
+  margin: 10px 12px !important;
 }
 
 .paroki-footer a:hover {
@@ -950,4 +1065,95 @@ img {
   color: var(--color-white);
   transform: scale(1.1);
 }
+
+/* ==========================================================================
+   Pagination Paroki (Custom & Safety Rules)
+   ========================================================================== */
+nav[role="navigation"] svg {
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+}
+
+.paroki-pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  margin-top: 1.5rem;
+}
+
+.pagination-info {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+}
+
+.pagination-info span {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.pagination-list {
+  display: inline-flex;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.pagination-item {
+  border-right: 1px solid var(--color-border);
+}
+
+.pagination-item:last-child {
+  border-right: none;
+}
+
+.pagination-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  background-color: var(--color-white);
+  transition: all 0.2s ease;
+  min-width: 38px;
+}
+
+.pagination-item a.pagination-link:hover {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.pagination-item.active .pagination-link {
+  background-color: var(--color-primary);
+  color: var(--color-white) !important;
+  font-weight: 600;
+}
+
+.pagination-item.disabled .pagination-link {
+  color: #B5A89E;
+  background-color: #FAF8F5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .paroki-pagination-container {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+  }
+}
+
 

@@ -53,6 +53,11 @@ class ParokiSystemTest extends TestCase
         $homeResponse->assertSee('fa-chevron-down');
         $homeResponse->assertSee('Lembar Warta Paroki (PDF)');
         $homeResponse->assertSee('20 Simbol Arsitektur Joglo');
+        $homeResponse->assertSee('Jl. Pemuda No. 10, Wonosobo Timur');
+        $homeResponse->assertSee('Jl. Pemuda No.10, RW.04, Wonosobo Timur');
+        $homeResponse->assertSee('https://wa.me/62', false);
+        $homeResponse->assertSee('footerMap');
+        $homeResponse->assertSee('https://www.google.com/maps/search/?api=1&query=Gereja+Katolik+Santo+Paulus+Wonosobo+Jl.+Pemuda+No.10+Wonosobo', false);
     }
 
     public function test_guest_cannot_access_dashboard(): void
@@ -100,21 +105,35 @@ class ParokiSystemTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_romo_can_access_shared_master_data_and_renungan(): void
+    public function test_romo_access_is_restricted_to_renungan_only(): void
     {
         $romo = User::whereHas('role', fn($q) => $q->where('name', 'romo_paroki'))->first();
         $this->assertNotNull($romo);
 
+        // Romo can access Renungan module
         $response = $this->actingAs($romo)->get('/dashboard/romo/renungan');
         $response->assertStatus(200);
 
-        // Romo accesses the SAME shared master data
-        $response = $this->actingAs($romo)->get('/dashboard/master-data/profil-paroki');
-        $response->assertStatus(200);
+        // Sidebar for Romo only displays Renungan menu and hides other modules
+        $response->assertSee('Rubrik Renungan & Sapaan Gembala', false);
+        $response->assertSee('Renungan Gembala');
+        $response->assertDontSee('Dashboard Utama');
+        $response->assertDontSee('Data Master Paroki');
+        $response->assertDontSee('Jadwal Ekaristi');
+        $response->assertDontSee('Warta Paroki');
+        $response->assertDontSee('Manajemen Pengguna');
 
-        // But Romo cannot access admin user management
-        $response = $this->actingAs($romo)->get('/dashboard/admin/manajemen-pengguna');
-        $response->assertStatus(403);
+        // Accessing general dashboard redirects Romo directly to Renungan
+        $dashResponse = $this->actingAs($romo)->get('/dashboard');
+        $dashResponse->assertRedirect('/dashboard/romo/renungan');
+
+        // Romo cannot access master data (restricted to admin_sekretariat)
+        $masterResponse = $this->actingAs($romo)->get('/dashboard/master-data/profil-paroki');
+        $masterResponse->assertStatus(403);
+
+        // Romo cannot access admin modules
+        $adminResponse = $this->actingAs($romo)->get('/dashboard/admin/manajemen-pengguna');
+        $adminResponse->assertStatus(403);
     }
 
     public function test_admin_can_create_and_delete_jadwal_ekaristi(): void
@@ -193,7 +212,7 @@ class ParokiSystemTest extends TestCase
             'keuskupan' => 'Keuskupan Purwokerto',
             'pelindung' => 'Santo Paulus Rasul',
             'pesta_nama' => '29 Juni',
-            'alamat' => 'Jl. Letjen S. Parman No. 2, Wonosobo, Jawa Tengah',
+            'alamat' => 'Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311 (sekitar 500 meter di utara Alun-Alun Wonosobo)',
             'telepon' => '(0286) 321xxx',
             'email' => 'sekretariat@parokiwonosobo.org',
             'whatsapp' => '081234567890',
@@ -224,5 +243,22 @@ class ParokiSystemTest extends TestCase
             $detailResponse->assertSee('storage/galeri/xmPBncaayVXCF9D2ynpxZWSmDCZ8MH42J4d8Yv2u.jpg');
             $detailResponse->assertSee('galeriLightbox');
         }
+    }
+
+    public function test_berita_pagination_renders_custom_paroki_template(): void
+    {
+        $response = $this->get('/berita?page=1');
+        $response->assertStatus(200);
+        $response->assertSee('paroki-pagination-container');
+        $response->assertSee('Menampilkan');
+        $response->assertSee('dari');
+        $response->assertSee('data');
+        $response->assertSee('Sebelumnya');
+        $response->assertSee('Berikutnya');
+        $response->assertSee('fa-chevron-left');
+        $response->assertSee('fa-chevron-right');
+        $response->assertDontSee('pagination.previous');
+        $response->assertDontSee('pagination.next');
+        $response->assertDontSee('Showing 1 to');
     }
 }

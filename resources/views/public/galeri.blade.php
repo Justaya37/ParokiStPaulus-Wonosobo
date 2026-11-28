@@ -59,7 +59,7 @@
     </div>
 
     <div>
-        {{ $albums->links() }}
+        {{ $albums->links('vendor.pagination.paroki') }}
     </div>
 </div>
 @endsection

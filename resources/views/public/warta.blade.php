@@ -54,7 +54,7 @@
     </div>
 
     <div>
-        {{ $wartas->links() }}
+        {{ $wartas->links('vendor.pagination.paroki') }}
     </div>
 </div>
 @endsection

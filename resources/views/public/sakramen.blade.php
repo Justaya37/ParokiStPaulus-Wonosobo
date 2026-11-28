@@ -24,6 +24,14 @@
                 <p style="font-size: 0.925rem; color: var(--color-text-secondary); margin: 0; line-height: 1.6;">
                     Demi menjamin ketertiban kanonik hukum Gereja Katolik dan perlindungan data pribadi umat, seluruh pendaftaran, wawancara kanonik, dan verifikasi berkas sakramen dilakukan secara langsung <strong>tatap muka</strong> di Kantor Sekretariat Paroki Santo Paulus Wonosobo atau melalui Ketua Lingkungan setempat.
                 </p>
+                <div style="margin-top: 0.85rem;">
+                    @php
+                        $waLinkSakramen = $profilParoki?->whatsapp_link ?? 'https://wa.me/6281234567890?text=' . urlencode('Halo Sekretariat Paroki Santo Paulus Wonosobo, saya ingin bertanya...');
+                    @endphp
+                    <a href="{{ $waLinkSakramen }}" target="_blank" rel="noopener noreferrer" class="btn-paroki btn-sm" style="background-color: #25D366; color: #ffffff; border: none; font-size: 0.8rem; padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa-brands fa-whatsapp" style="font-size: 0.95rem;"></i> Konsultasi Layanan via WhatsApp
+                    </a>
+                </div>
             </div>
         </div>
     </div>

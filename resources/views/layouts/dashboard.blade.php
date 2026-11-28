@@ -15,7 +15,7 @@
         <!-- Sidebar -->
         <aside class="dashboard-sidebar">
             <div class="sidebar-header">
-                <a href="{{ route('dashboard.index') }}" style="display: flex; flex-direction: column; gap: 0.75rem; text-decoration: none;">
+                <a href="{{ auth()->user()->isRomoParoki() ? route('romo.renungan.index') : route('dashboard.index') }}" style="display: flex; flex-direction: column; gap: 0.75rem; text-decoration: none;">
                     <!-- Baris 1: Dua logo berjejer horizontal -->
                     <div style="display: flex; align-items: center; gap: 11px;">
                         <img src="{{ asset('images/logo-paroki.png') }}" alt="Logo Paroki Santo Paulus Wonosobo" class="rounded-full object-cover" style="height: 46px; width: 46px; padding: 0; flex-shrink: 0;">
@@ -35,54 +35,10 @@
 
             <!-- Role-Based Navigation Menu -->
             <ul class="sidebar-menu">
-                <li>
-                    <a href="{{ route('dashboard.index') }}" class="sidebar-link {{ request()->routeIs('dashboard.index') ? 'active' : '' }}">
-                        <i class="fa-solid fa-gauge-high" style="width: 20px;"></i>
-                        <span>Dashboard Utama</span>
-                    </a>
-                </li>
-
-                {{-- MENU ADMIN SEKRETARIAT --}}
-                @if(auth()->user()->isAdminSekretariat())
-                    <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
-                        Administrasi Paroki
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.jadwal.index') }}" class="sidebar-link {{ request()->routeIs('admin.jadwal*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-calendar-days" style="width: 20px;"></i>
-                            <span>Jadwal Ekaristi</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.petugas.index') }}" class="sidebar-link {{ request()->routeIs('admin.petugas*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-users-gear" style="width: 20px;"></i>
-                            <span>Petugas Liturgi</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.agenda.index') }}" class="sidebar-link {{ request()->routeIs('admin.agenda*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-clipboard-list" style="width: 20px;"></i>
-                            <span>Agenda Kegiatan</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.warta.index') }}" class="sidebar-link {{ request()->routeIs('admin.warta*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-file-pdf" style="width: 20px;"></i>
-                            <span>Warta Paroki</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-user-shield" style="width: 20px;"></i>
-                            <span>Manajemen Pengguna</span>
-                        </a>
-                    </li>
-                @endif
-
-                {{-- MENU ROMO PAROKI --}}
                 @if(auth()->user()->isRomoParoki())
+                    {{-- MENU KHUSUS ROMO PAROKI: HANYA MODUL RENUNGAN --}}
                     <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
-                        Kerasulan Gembala
+                        Rubrik Renungan & Sapaan Gembala
                     </li>
                     <li>
                         <a href="{{ route('romo.renungan.index') }}" class="sidebar-link {{ request()->routeIs('romo.renungan*') ? 'active' : '' }}">
@@ -90,71 +46,114 @@
                             <span>Renungan Gembala</span>
                         </a>
                     </li>
-                @endif
+                @else
+                    <li>
+                        <a href="{{ route('dashboard.index') }}" class="sidebar-link {{ request()->routeIs('dashboard.index') ? 'active' : '' }}">
+                            <i class="fa-solid fa-gauge-high" style="width: 20px;"></i>
+                            <span>Dashboard Utama</span>
+                        </a>
+                    </li>
 
-                {{-- DATA MASTER PAROKI (SHARED UNTUK ADMIN DAN ROMO) --}}
-                @if(auth()->user()->isAdminSekretariat() || auth()->user()->isRomoParoki())
-                    <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
-                        Data Master Paroki
-                    </li>
-                    <li>
-                        <a href="{{ route('master.profil') }}" class="sidebar-link {{ request()->routeIs('master.profil') ? 'active' : '' }}">
-                            <i class="fa-solid fa-church" style="width: 20px;"></i>
-                            <span>Profil Paroki</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.sejarah.index') }}" class="sidebar-link {{ request()->routeIs('master.sejarah*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-timeline" style="width: 20px;"></i>
-                            <span>Sejarah Paroki</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.arsitektur') }}" class="sidebar-link {{ request()->routeIs('master.arsitektur*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-landmark" style="width: 20px;"></i>
-                            <span>Filosofi & 20 Simbol</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.pastor.index') }}" class="sidebar-link {{ request()->routeIs('master.pastor*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-user-tie" style="width: 20px;"></i>
-                            <span>Data Pastor</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.lingkungan.index') }}" class="sidebar-link {{ request()->routeIs('master.lingkungan*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-map-location-dot" style="width: 20px;"></i>
-                            <span>14 Lingkungan</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.stasi.index') }}" class="sidebar-link {{ request()->routeIs('master.stasi*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-building-columns" style="width: 20px;"></i>
-                            <span>7 Stasi</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.kategorial.index') }}" class="sidebar-link {{ request()->routeIs('master.kategorial*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-people-group" style="width: 20px;"></i>
-                            <span>Organisasi Kategorial</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('master.sakramen.index') }}" class="sidebar-link {{ request()->routeIs('master.sakramen*') ? 'active' : '' }}">
-                            <i class="fa-solid fa-hands-praying" style="width: 20px;"></i>
-                            <span>Informasi Sakramen</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.audit_logs') }}" class="sidebar-link {{ request()->routeIs('admin.audit_logs') ? 'active' : '' }}">
-                            <i class="fa-solid fa-shield-halved" style="width: 20px;"></i>
-                            <span>Audit Log</span>
-                        </a>
-                    </li>
-                @endif
+                    {{-- MENU ADMIN SEKRETARIAT --}}
+                    @if(auth()->user()->isAdminSekretariat())
+                        <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
+                            Administrasi Paroki
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.jadwal.index') }}" class="sidebar-link {{ request()->routeIs('admin.jadwal*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-calendar-days" style="width: 20px;"></i>
+                                <span>Jadwal Ekaristi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.petugas.index') }}" class="sidebar-link {{ request()->routeIs('admin.petugas*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-users-gear" style="width: 20px;"></i>
+                                <span>Petugas Liturgi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.agenda.index') }}" class="sidebar-link {{ request()->routeIs('admin.agenda*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-clipboard-list" style="width: 20px;"></i>
+                                <span>Agenda Kegiatan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.warta.index') }}" class="sidebar-link {{ request()->routeIs('admin.warta*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-file-pdf" style="width: 20px;"></i>
+                                <span>Warta Paroki</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.users.index') }}" class="sidebar-link {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-user-shield" style="width: 20px;"></i>
+                                <span>Manajemen Pengguna</span>
+                            </a>
+                        </li>
+                    @endif
 
-                {{-- MENU TIM KOMSOS / OMK --}}
-                @if(auth()->user()->isTimKomsos())
+                    {{-- DATA MASTER PAROKI (KHUSUS ADMIN SEKRETARIAT) --}}
+                    @if(auth()->user()->isAdminSekretariat())
+                        <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
+                            Data Master Paroki
+                        </li>
+                        <li>
+                            <a href="{{ route('master.profil') }}" class="sidebar-link {{ request()->routeIs('master.profil') ? 'active' : '' }}">
+                                <i class="fa-solid fa-church" style="width: 20px;"></i>
+                                <span>Profil Paroki</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.sejarah.index') }}" class="sidebar-link {{ request()->routeIs('master.sejarah*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-timeline" style="width: 20px;"></i>
+                                <span>Sejarah Paroki</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.arsitektur') }}" class="sidebar-link {{ request()->routeIs('master.arsitektur*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-landmark" style="width: 20px;"></i>
+                                <span>Filosofi & 20 Simbol</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.pastor.index') }}" class="sidebar-link {{ request()->routeIs('master.pastor*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-user-tie" style="width: 20px;"></i>
+                                <span>Data Pastor</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.lingkungan.index') }}" class="sidebar-link {{ request()->routeIs('master.lingkungan*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-map-location-dot" style="width: 20px;"></i>
+                                <span>14 Lingkungan</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.stasi.index') }}" class="sidebar-link {{ request()->routeIs('master.stasi*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-building-columns" style="width: 20px;"></i>
+                                <span>7 Stasi</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.kategorial.index') }}" class="sidebar-link {{ request()->routeIs('master.kategorial*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-people-group" style="width: 20px;"></i>
+                                <span>Organisasi Kategorial</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('master.sakramen.index') }}" class="sidebar-link {{ request()->routeIs('master.sakramen*') ? 'active' : '' }}">
+                                <i class="fa-solid fa-hands-praying" style="width: 20px;"></i>
+                                <span>Informasi Sakramen</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('admin.audit_logs') }}" class="sidebar-link {{ request()->routeIs('admin.audit_logs') ? 'active' : '' }}">
+                                <i class="fa-solid fa-shield-halved" style="width: 20px;"></i>
+                                <span>Audit Log</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    {{-- MENU TIM KOMSOS / OMK --}}
+                    @if(auth()->user()->isTimKomsos())
                     <li style="padding: 0.75rem 0.5rem 0.25rem 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--color-accent); letter-spacing: 0.05em;">
                         Media Komsos & OMK
                     </li>
@@ -176,6 +175,7 @@
                             <span>Galeri & Foto</span>
                         </a>
                     </li>
+                @endif
                 @endif
             </ul>
 

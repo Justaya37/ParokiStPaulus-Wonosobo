@@ -59,9 +59,33 @@
                     </tr>
                     <tr>
                         <td style="padding: 0.75rem 0; font-weight: 600; color: var(--color-secondary);">Kontak</td>
-                        <td style="padding: 0.75rem 0;">{{ $profil->telepon }} &bull; {{ $profil->email }}</td>
+                        <td style="padding: 0.75rem 0;">
+                            <div>{{ $profil->telepon }} &bull; {{ $profil->email }}</div>
+                            @if($profil->whatsapp)
+                                <div style="margin-top: 0.5rem;">
+                                    <a href="{{ $profil->whatsapp_link }}" target="_blank" rel="noopener noreferrer" class="btn-paroki btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem; background-color: #25D366; color: #ffffff; border: none; font-size: 0.8rem; padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); text-decoration: none; font-weight: 600;">
+                                        <i class="fa-brands fa-whatsapp" style="font-size: 0.95rem;"></i> Hubungi WhatsApp ({{ $profil->whatsapp }})
+                                    </a>
+                                </div>
+                            @endif
+                        </td>
                     </tr>
                 </table>
+
+                <!-- Peta Lokasi Gereja Interaktif (OpenStreetMap + Leaflet.js) -->
+                <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--color-border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 0.5rem;">
+                        <h4 style="font-size: 1.05rem; color: var(--color-primary); margin: 0; display: flex; align-items: center; gap: 0.4rem;">
+                            <i class="fa-solid fa-map-location-dot" style="color: var(--color-accent);"></i> Peta Lokasi Gereja & Sekretariat
+                        </h4>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Gereja+Katolik+Santo+Paulus+Wonosobo+Jl.+Pemuda+No.10+Wonosobo" target="_blank" rel="noopener noreferrer" class="btn-paroki btn-sm" style="font-size: 0.775rem; padding: 0.25rem 0.65rem; background-color: var(--color-accent); color: #1E120D; font-weight: 600;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka di Google Maps
+                        </a>
+                    </div>
+                    <div class="footer-map-box">
+                        <div id="profilMap" style="height: 220px; width: 100%;"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -129,4 +153,41 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const profilMapEl = document.getElementById('profilMap');
+        if (profilMapEl && typeof L !== 'undefined') {
+            try {
+                const lat = -7.3585;
+                const lng = 109.9015;
+                const profilMap = L.map('profilMap', {
+                    scrollWheelZoom: false,
+                    attributionControl: false
+                }).setView([lat, lng], 16);
+
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19
+                }).addTo(profilMap);
+
+                const marker = L.marker([lat, lng]).addTo(profilMap);
+                marker.bindPopup(
+                    '<div style="text-align:center;">' +
+                    '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
+                    '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
+                    '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No. 10, Wonosobo</span>' +
+                    '</div>'
+                );
+
+                setTimeout(() => {
+                    profilMap.invalidateSize();
+                }, 400);
+            } catch (e) {
+                console.warn('Leaflet profil map warning:', e);
+            }
+        }
+    });
+</script>
+@endpush
 

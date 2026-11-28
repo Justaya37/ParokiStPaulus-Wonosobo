@@ -24,7 +24,7 @@ class MasterDataParokiSeeder extends Seeder
                 'keuskupan' => 'Keuskupan Purwokerto',
                 'pelindung' => 'Santo Paulus Rasul',
                 'pesta_nama' => '29 Juni',
-                'alamat' => 'Jl. Letjen S. Parman No. 2, Wonosobo, Jawa Tengah',
+                'alamat' => 'Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311 (sekitar 500 meter di utara Alun-Alun Wonosobo)',
                 'kelurahan' => 'Wonosobo Timur',
                 'kecamatan' => 'Wonosobo',
                 'kabupaten' => 'Wonosobo',

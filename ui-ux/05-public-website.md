@@ -42,7 +42,7 @@ flowchart TD
 - **Seksi Filosofi Arsitektur Singkat**: Cuplikan visual konsep Joglo Ceblokan & Goa Garba dengan tombol menuju halaman 20 simbol.
 - **Seksi Galeri Foto Terkini**: Tampilan grid dokumentasi kegiatan umat paroki.
 - **Footer**:
-  - Alamat lengkap Jl. Letjen S. Parman No. 2, Wonosobo.
+  - Alamat lengkap Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311 (sekitar 500 meter di utara Alun-Alun Wonosobo).
   - Google Maps interaktif embed.
   - Kontak sekretariat (telepon, email, WA).
   - Tautan cepat seluruh halaman informasi.
