@@ -145,9 +145,9 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('admin.audit_logs') }}" class="sidebar-link {{ request()->routeIs('admin.audit_logs') ? 'active' : '' }}">
+                            <a href="{{ route('admin.audit_logs') }}" class="sidebar-link {{ request()->routeIs('admin.audit_logs*') ? 'active' : '' }}">
                                 <i class="fa-solid fa-shield-halved" style="width: 20px;"></i>
-                                <span>Audit Log</span>
+                                <span>Audit & Error Log</span>
                             </a>
                         </li>
                     @endif

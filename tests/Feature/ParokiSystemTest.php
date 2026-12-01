@@ -261,4 +261,144 @@ class ParokiSystemTest extends TestCase
         $response->assertDontSee('pagination.next');
         $response->assertDontSee('Showing 1 to');
     }
+
+    public function test_activity_logs_track_auth_and_crud_events(): void
+    {
+        $admin = User::whereHas('role', fn($q) => $q->where('name', 'admin_sekretariat'))->first();
+        $this->assertNotNull($admin);
+        $password = env('INITIAL_APP_PASSWORD', 'ParokiWonosobo2026!');
+
+        // 1. Uji Login Berhasil
+        $loginResponse = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => $password,
+        ]);
+        $loginResponse->assertRedirect();
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'LOGIN',
+            'module' => 'Auth',
+        ]);
+
+        // 2. Uji Login Gagal
+        $failedResponse = $this->post('/login', [
+            'email' => 'salah.email@parokiwonosobo.org',
+            'password' => 'passwordsalah',
+        ]);
+        $failedResponse->assertSessionHasErrors('email');
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'LOGIN_FAILED',
+            'module' => 'Auth',
+        ]);
+
+        // 3. Uji Mutasi Data (CREATE & DELETE Berita via Model / Controller)
+        $kategori = \App\Models\KategoriBerita::first();
+
+        $berita = \App\Models\Berita::create([
+            'kategori_berita_id' => $kategori->id,
+            'user_id' => $admin->id,
+            'judul' => 'Uji Coba Activity Log ' . uniqid(),
+            'slug' => 'uji-coba-activity-log-' . uniqid(),
+            'isi' => 'Konten uji coba activity logging.',
+            'status' => 'draft',
+        ]);
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'CREATE',
+            'module' => 'Berita',
+        ]);
+
+        $beritaId = $berita->id;
+        $berita->delete();
+
+        $this->assertDatabaseHas('activity_logs', [
+            'event' => 'DELETE',
+            'module' => 'Berita',
+        ]);
+    }
+
+    public function test_error_reporting_service_and_dashboard_tabs(): void
+    {
+        $admin = User::whereHas('role', fn($q) => $q->where('name', 'admin_sekretariat'))->first();
+        $this->assertNotNull($admin);
+
+        // 1. Akses halaman monitoring 3 tab
+        $responseActivity = $this->actingAs($admin)->get(route('admin.audit_logs', ['tab' => 'activity']));
+        $responseActivity->assertStatus(200);
+        $responseActivity->assertSee('Log Aktivitas');
+        $responseActivity->assertSee('Error Reporting Server');
+        $responseActivity->assertSee('Database Trigger Log');
+
+        // 2. Uji Simulasi Error
+        $simResponse = $this->actingAs($admin)->post(route('admin.audit_logs.simulate_error'));
+        $simResponse->assertRedirect(route('admin.audit_logs', ['tab' => 'errors']));
+
+        $this->assertDatabaseHas('error_logs', [
+            'level' => 'ERROR',
+            'is_resolved' => false,
+        ]);
+
+        $errorLog = \App\Models\ErrorLog::where('is_resolved', false)->latest('id')->first();
+        $this->assertNotNull($errorLog);
+
+        // 3. Uji Tandai Selesai
+        $resolveResponse = $this->actingAs($admin)->post(route('admin.audit_logs.resolve_error', $errorLog->id));
+        $resolveResponse->assertRedirect(route('admin.audit_logs', ['tab' => 'errors']));
+
+        $this->assertDatabaseHas('error_logs', [
+            'id' => $errorLog->id,
+            'is_resolved' => true,
+        ]);
+
+        // 4. Pastikan Romo Paroki dan Tim Komsos tidak bisa mengakses modul audit logs ini
+        $romo = User::whereHas('role', fn($q) => $q->where('name', 'romo_paroki'))->first();
+        $komsos = User::whereHas('role', fn($q) => $q->where('name', 'tim_komsos'))->first();
+
+        $this->actingAs($romo)->get(route('admin.audit_logs'))->assertStatus(403);
+        $this->actingAs($komsos)->get(route('admin.audit_logs'))->assertStatus(403);
+    }
+
+    public function test_mysql_triggers_record_database_changes(): void
+    {
+        if (\Illuminate\Support\Facades\DB::getDriverName() !== 'mysql') {
+            $this->markTestSkipped('MySQL Triggers only testable on MySQL driver.');
+        }
+
+        $admin = User::whereHas('role', fn($q) => $q->where('name', 'admin_sekretariat'))->first();
+        $this->assertNotNull($admin);
+
+        // Uji trigger pada tabel jadwal_ekaristis
+        $jadwal = \App\Models\JadwalEkaristi::create([
+            'nama_perayaan' => 'Misa Trigger Test ' . uniqid(),
+            'tipe_perayaan' => 'harian',
+            'hari' => 'Senin',
+            'waktu_mulai' => '05:30:00',
+            'is_aktif' => true,
+            'created_by' => $admin->id,
+        ]);
+
+        $this->assertDatabaseHas('db_audit_logs', [
+            'table_name' => 'jadwal_ekaristis',
+            'record_id' => $jadwal->id,
+            'action' => 'INSERT',
+        ]);
+
+        $jadwal->update(['nama_perayaan' => 'Misa Trigger Test Updated']);
+
+        $this->assertDatabaseHas('db_audit_logs', [
+            'table_name' => 'jadwal_ekaristis',
+            'record_id' => $jadwal->id,
+            'action' => 'UPDATE',
+        ]);
+
+        $jadwalId = $jadwal->id;
+        $jadwal->delete();
+
+        $this->assertDatabaseHas('db_audit_logs', [
+            'table_name' => 'jadwal_ekaristis',
+            'record_id' => $jadwalId,
+            'action' => 'DELETE',
+        ]);
+    }
 }

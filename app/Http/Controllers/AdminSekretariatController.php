@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AgendaKegiatan;
 use App\Models\AuditLog;
+use App\Models\DbAuditLog;
+use App\Models\ErrorLog;
 use App\Models\JadwalEkaristi;
 use App\Models\JadwalPetugasLiturgi;
 use App\Models\Lingkungan;
@@ -12,6 +15,7 @@ use App\Models\Role;
 use App\Models\Stasi;
 use App\Models\User;
 use App\Models\WartaParoki;
+use App\Services\ErrorReporterService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -38,8 +42,8 @@ class AdminSekretariatController extends Controller
             'lokasi_keterangan' => 'nullable|string|max:150',
             'hari' => 'nullable|string|max:20',
             'tanggal' => 'nullable|date',
-            'waktu_mulai' => 'required',
-            'waktu_selesai' => 'nullable',
+            'waktu_mulai' => ['required', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/'],
+            'waktu_selesai' => ['nullable', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/'],
             'bahasa' => 'required|string|max:50',
             'keterangan' => 'nullable|string',
             'is_aktif' => 'boolean',
@@ -67,8 +71,8 @@ class AdminSekretariatController extends Controller
             'lokasi_keterangan' => 'nullable|string|max:150',
             'hari' => 'nullable|string|max:20',
             'tanggal' => 'nullable|date',
-            'waktu_mulai' => 'required',
-            'waktu_selesai' => 'nullable',
+            'waktu_mulai' => ['required', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/'],
+            'waktu_selesai' => ['nullable', 'regex:/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/'],
             'bahasa' => 'required|string|max:50',
             'keterangan' => 'nullable|string',
         ]);
@@ -279,12 +283,41 @@ class AdminSekretariatController extends Controller
     }
 
     // ==========================================
-    // 6. AUDIT LOGS
+    // 6. AUDIT & ERROR LOGS (3 TAB MONITORING)
     // ==========================================
-    public function auditLogs()
+    public function auditLogs(Request $request)
     {
-        $logs = AuditLog::with('user')->latest('created_at')->paginate(25);
-        return view('admin.audit_logs', compact('logs'));
+        $tab = $request->query('tab', 'activity');
+
+        $activityLogs = ActivityLog::with('user')->latest('created_at')->paginate(20, ['*'], 'activity_page');
+        $errorLogs = ErrorLog::with('user')->latest('created_at')->paginate(20, ['*'], 'error_page');
+        $dbLogs = DbAuditLog::latest('changed_at')->paginate(20, ['*'], 'db_page');
+
+        $unresolvedCount = ErrorLog::where('is_resolved', false)->count();
+
+        return view('admin.audit_logs', compact('tab', 'activityLogs', 'errorLogs', 'dbLogs', 'unresolvedCount'));
+    }
+
+    public function resolveErrorLog($id)
+    {
+        $log = ErrorLog::findOrFail($id);
+        $log->update(['is_resolved' => true]);
+
+        return redirect()->route('admin.audit_logs', ['tab' => 'errors'])
+            ->with('success', "Laporan error #{$id} berhasil ditandai selesai.");
+    }
+
+    public function simulateError()
+    {
+        try {
+            // Simulasi error runtime terencana untuk kebutuhan demonstrasi UAS
+            throw new \RuntimeException("SIMULASI ERROR SERVER (UAS): Terjadi kegagalan koneksi ke API eksternal peribadatan.");
+        } catch (\Throwable $e) {
+            ErrorReporterService::report($e);
+        }
+
+        return redirect()->route('admin.audit_logs', ['tab' => 'errors'])
+            ->with('success', 'Simulasi error berhasil dipicu! Error baru telah terekam di database error_logs, file laravel.log, dan notifikasi webhook.');
     }
 }
 

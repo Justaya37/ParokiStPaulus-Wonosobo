@@ -2,7 +2,11 @@
     <nav role="navigation" aria-label="Navigasi Halaman" class="paroki-pagination-container">
         {{-- Counter Info Bahasa Indonesia --}}
         <div class="pagination-info">
-            Menampilkan <span>{{ $paginator->firstItem() }}</span>–<span>{{ $paginator->lastItem() }}</span> dari <span>{{ $paginator->total() }}</span> data
+            @if ($paginator->firstItem())
+                Menampilkan <span>{{ $paginator->firstItem() }}</span>–<span>{{ $paginator->lastItem() }}</span> dari <span>{{ $paginator->total() }}</span> data
+            @else
+                Menampilkan <span>0</span> data dari total <span>{{ $paginator->total() }}</span> data (Halaman {{ $paginator->currentPage() }})
+            @endif
         </div>
 
         {{-- Pagination Links --}}

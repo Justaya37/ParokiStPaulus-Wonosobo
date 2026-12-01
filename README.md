@@ -1,58 +1,104 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi & Portal Resmi Paroki Santo Paulus Wonosobo
+**Keuskupan Purwokerto**
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Portal resmi dan sistem informasi manajemen berbasis web untuk Gereja Katolik Santo Paulus Wonosobo yang bercorak arsitektur inkulturatif khas *Joglo Pangrawit Ceblokan* dan spiritualitas *Goa Garba*.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 Ringkasan Proyek
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Aplikasi ini dikembangkan untuk mengintegrasikan pelayanan umat publik dan administrasi internal paroki:
+- **Pelayanan Publik**: Jadwal Perayaan Ekaristi (Gereja Utama & 7 Stasi), Lembar Warta Paroki (PDF), Khazanah 20 Simbol Joglo, Panduan Sakramen, Agenda Pastoral, Warta Berita Komsos, Galeri Foto Umat, Peta Interaktif OpenStreetMap (Leaflet.js), dan Direct WhatsApp Sekretariat.
+- **Keamanan & Otorisasi RBAC**: Pemisahan hak akses antara Admin Sekretariat, Romo Paroki, dan Tim Komsos/OMK.
+- **Audit Trail Ganda & Error Reporting**:
+  - `activity_logs`: Merekam otomatis event otentikasi (login, gagal login, logout) serta mutasi data (CREATE, UPDATE, DELETE).
+  - `error_logs`: Menangkap unhandled exception secara otomatis ke database, log file, dan webhook notifikasi (Discord/Slack).
+  - `db_audit_logs`: Merekam mutasi langsung pada level engine basis data menggunakan **MySQL Triggers** (AFTER INSERT, UPDATE, DELETE).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 📚 Dokumentasi Lengkap Proyek
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Seluruh dokumentasi teknis, analisis sistem, dan laporan pengujian tersimpan secara terstruktur di dalam direktori `docs/`:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **[docs/SYSTEM-DOCUMENTATION.md](docs/SYSTEM-DOCUMENTATION.md)**:
+   - **BAB I**: Pendahuluan & Gambaran Umum Sistem
+   - **BAB II**: Arsitektur Sistem & Tech Stack
+   - **BAB III**: Matriks Hak Akses & Alur Pengguna (RBAC)
+   - **BAB IV**: Desain Basis Data & Mekanisme MySQL Trigger (termasuk ERD diagram Mermaid)
+   - **BAB V**: Mekanisme Activity Log & Server Error Reporting
+   - **BAB VI**: Integrasi Layanan Eksternal (Google Maps & Direct WhatsApp)
+   - **BAB VII**: Ringkasan Skenario & Hasil Pengujian
+   - **BAB VIII**: Panduan Instalasi & Deployment
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+2. **[docs/01-skenario-dan-hasil-testing.md](docs/01-skenario-dan-hasil-testing.md)**:
+   - Penjelasan metode deteksi *Semantic Error*.
+   - Tabel Matriks Skenario Pengujian (Security, Boundary, Business Logic, Logging, Integrasi).
+   - Temuan & perbaikan bug logika semantik.
+   - Bukti eksekusi automated test PHPUnit (**34 Tests Passed, 188 Assertions, 100% OK**).
 
-## Agentic Development
+3. **[database/sql/audit_triggers.sql](database/sql/audit_triggers.sql)**:
+   - Salinan DDL script SQL murni pembuatan MySQL Triggers untuk keperluan dokumentasi dan audit database.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
+## 🚀 Panduan Ringkas Menjalankan Proyek
+
+### 1. Kloning & Dependensi
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/username/ParokiStPaulus-Wonosobo.git
+cd ParokiStPaulus-Wonosobo
+composer install
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Konfigurasi Lingkungan
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+Pastikan pengaturan koneksi MySQL di `.env` sudah sesuai:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_paroki_stpaulus
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Contributing
+# Opsional: Webhook Notifikasi Error Server
+ERROR_REPORT_WEBHOOK_URL=
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Migrasi Basis Data & Seeder
+```bash
+php artisan migrate --seed
+php artisan storage:link
+```
 
-## Code of Conduct
+### 4. Menjalankan Server Lokal
+```bash
+php artisan serve
+```
+Akses di browser: `http://127.0.0.1:8000`
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 5. Kredensial Akun Default (Seeder)
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin Sekretariat** | `admin@parokiwonosobo.org` | `ParokiWonosobo2026!` |
+| **Romo Paroki** | `romo@parokiwonosobo.org` | `ParokiWonosobo2026!` |
+| **Tim Komsos / OMK** | `komsos@parokiwonosobo.org` | `ParokiWonosobo2026!` |
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 🧪 Eksekusi Automated Testing
+Jalankan pengujian automated PHPUnit:
+```bash
+php artisan test
+```
+Seluruh 34 skenario pengujian akan dieksekusi secara otomatis dengan tingkat kelulusan 100%.
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 📄 Lisensi
+Hak Cipta &copy; 2026 Paroki Santo Paulus Wonosobo - Keuskupan Purwokerto.
+Proyek ini dikembangkan untuk kebutuhan operasional paroki dan pelaporan UAS Sistem Informasi.

@@ -83,8 +83,10 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
         Route::post('/manajemen-pengguna', [AdminSekretariatController::class, 'usersStore'])->name('users.store');
         Route::post('/manajemen-pengguna/{id}/toggle', [AdminSekretariatController::class, 'usersToggleStatus'])->name('users.toggle');
 
-        // Audit Logs
+        // Audit & Error Logs (3 Tab Monitoring)
         Route::get('/audit-logs', [AdminSekretariatController::class, 'auditLogs'])->name('audit_logs');
+        Route::post('/audit-logs/error/{id}/resolve', [AdminSekretariatController::class, 'resolveErrorLog'])->name('audit_logs.resolve_error');
+        Route::post('/audit-logs/simulate-error', [AdminSekretariatController::class, 'simulateError'])->name('audit_logs.simulate_error');
     });
 
     // ==========================================
