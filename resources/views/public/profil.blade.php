@@ -158,8 +158,8 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const profilMapEl = document.getElementById('profilMap');
-        const lat = {{ (float) ($profil?->latitude ?? -7.3563415) }};
-        const lng = {{ (float) ($profil?->longitude ?? 109.9027905) }};
+        const lat = {{ (float) ($profil?->latitude ?? -7.35649) }};
+        const lng = {{ (float) ($profil?->longitude ?? 109.90331) }};
         const popupHtml =
             '<div style="text-align:center; max-width: 240px;">' +
             '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +

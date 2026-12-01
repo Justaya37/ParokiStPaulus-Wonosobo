@@ -57,15 +57,15 @@ class ParokiSystemTest extends TestCase
         $homeResponse->assertSee('Jl. Pemuda No.10, RW.04, Wonosobo Timur');
         $homeResponse->assertSee('https://wa.me/62', false);
         $homeResponse->assertSee('footerMap');
-        $homeResponse->assertSee('-7.3563415');
-        $homeResponse->assertSee('109.9027905');
+        $homeResponse->assertSee('-7.35649');
+        $homeResponse->assertSee('109.90331');
         $homeResponse->assertSee('https://www.google.com/maps/search/?api=1&query=Gereja+Katolik+Santo+Paulus+Wonosobo+Jl.+Pemuda+No.10+Wonosobo', false);
 
         $profilResponse = $this->get('/profil-dan-sejarah');
         $profilResponse->assertStatus(200);
         $profilResponse->assertSee('profilMap');
-        $profilResponse->assertSee('-7.3563415');
-        $profilResponse->assertSee('109.9027905');
+        $profilResponse->assertSee('-7.35649');
+        $profilResponse->assertSee('109.90331');
     }
 
     public function test_guest_cannot_access_dashboard(): void

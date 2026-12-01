@@ -414,8 +414,8 @@
         // Initialize Interactive Map (Footer)
         document.addEventListener('DOMContentLoaded', function () {
             const footerMapEl = document.getElementById('footerMap');
-            const lat = {{ (float) ($profilParoki?->latitude ?? -7.3563415) }};
-            const lng = {{ (float) ($profilParoki?->longitude ?? 109.9027905) }};
+            const lat = {{ (float) ($profilParoki?->latitude ?? -7.35649) }};
+            const lng = {{ (float) ($profilParoki?->longitude ?? 109.90331) }};
             const popupHtml =
                 '<div style="text-align:center; max-width: 240px;">' +
                 '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
