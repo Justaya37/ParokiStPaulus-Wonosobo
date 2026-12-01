@@ -158,35 +158,62 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const profilMapEl = document.getElementById('profilMap');
-        if (profilMapEl && typeof L !== 'undefined') {
-            try {
-                const lat = -7.3585;
-                const lng = 109.9015;
-                const profilMap = L.map('profilMap', {
-                    scrollWheelZoom: false,
-                    attributionControl: false
-                }).setView([lat, lng], 16);
+        const lat = {{ (float) ($profil?->latitude ?? -7.3563415) }};
+        const lng = {{ (float) ($profil?->longitude ?? 109.9027905) }};
+        const popupHtml =
+            '<div style="text-align:center; max-width: 240px;">' +
+            '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
+            '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
+            '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311</span>' +
+            '</div>';
 
-                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    maxZoom: 19
-                }).addTo(profilMap);
-
-                const marker = L.marker([lat, lng]).addTo(profilMap);
-                marker.bindPopup(
-                    '<div style="text-align:center;">' +
-                    '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
-                    '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
-                    '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No. 10, Wonosobo</span>' +
-                    '</div>'
-                );
-
-                setTimeout(() => {
-                    profilMap.invalidateSize();
-                }, 400);
-            } catch (e) {
-                console.warn('Leaflet profil map warning:', e);
+        @if(config('services.google_maps.key'))
+            window.initProfilGoogleMap = function () {
+                if (!profilMapEl || typeof google === 'undefined') return;
+                const pos = { lat: lat, lng: lng };
+                const map = new google.maps.Map(profilMapEl, {
+                    center: pos,
+                    zoom: 17,
+                    mapTypeControl: false,
+                    streetViewControl: false
+                });
+                const marker = new google.maps.Marker({
+                    position: pos,
+                    map: map,
+                    title: 'Gereja Katolik Santo Paulus Wonosobo'
+                });
+                const infoWindow = new google.maps.InfoWindow({ content: popupHtml });
+                infoWindow.open(map, marker);
+                marker.addListener('click', function () {
+                    infoWindow.open(map, marker);
+                });
+            };
+            if (typeof google !== 'undefined' && google.maps) {
+                window.initProfilGoogleMap();
             }
-        }
+        @else
+            if (profilMapEl && typeof L !== 'undefined') {
+                try {
+                    const profilMap = L.map('profilMap', {
+                        scrollWheelZoom: false,
+                        attributionControl: false
+                    }).setView([lat, lng], 17);
+
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 19
+                    }).addTo(profilMap);
+
+                    const marker = L.marker([lat, lng]).addTo(profilMap);
+                    marker.bindPopup(popupHtml);
+
+                    setTimeout(() => {
+                        profilMap.invalidateSize();
+                    }, 400);
+                } catch (e) {
+                    console.warn('Leaflet profil map warning:', e);
+                }
+            }
+        @endif
     });
 </script>
 @endpush

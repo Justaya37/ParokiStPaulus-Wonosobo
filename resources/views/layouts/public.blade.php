@@ -10,10 +10,12 @@
     <link rel="stylesheet" href="{{ asset('css/paroki-theme.css') }}?v={{ file_exists(public_path('css/paroki-theme.css')) ? filemtime(public_path('css/paroki-theme.css')) : time() }}">
     <!-- Inline helpers for mobile navigation & icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Leaflet.js CSS for OpenStreetMap Interactive Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <!-- Leaflet.js Script -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @if(!config('services.google_maps.key'))
+        <!-- Leaflet.js CSS for OpenStreetMap Interactive Map -->
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+        <!-- Leaflet.js Script -->
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    @endif
     
     <style>
         /* Responsive Mobile Header & Navigation Enforcement */
@@ -409,42 +411,77 @@
             }
         });
 
-        // Initialize Leaflet Map for OpenStreetMap (Footer)
+        // Initialize Interactive Map (Footer)
         document.addEventListener('DOMContentLoaded', function () {
             const footerMapEl = document.getElementById('footerMap');
-            if (footerMapEl && typeof L !== 'undefined') {
-                try {
-                    const lat = -7.3585;
-                    const lng = 109.9015;
-                    const footerMap = L.map('footerMap', {
-                        scrollWheelZoom: false,
-                        attributionControl: false
-                    }).setView([lat, lng], 16);
+            const lat = {{ (float) ($profilParoki?->latitude ?? -7.3563415) }};
+            const lng = {{ (float) ($profilParoki?->longitude ?? 109.9027905) }};
+            const popupHtml =
+                '<div style="text-align:center; max-width: 240px;">' +
+                '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
+                '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
+                '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No.10, RW.04, Wonosobo Timur, Kec. Wonosobo, Kabupaten Wonosobo, Jawa Tengah 56311</span>' +
+                '</div>';
 
-                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        maxZoom: 19
-                    }).addTo(footerMap);
-
-                    const marker = L.marker([lat, lng]).addTo(footerMap);
-                    marker.bindPopup(
-                        '<div style="text-align:center;">' +
-                        '<strong style="color:#7C2D2D;">Gereja Katolik Santo Paulus Wonosobo</strong><br>' +
-                        '<small style="font-weight:600; color:#4A3222;">(Joglo Pangrawit Ceblokan)</small><br>' +
-                        '<span style="font-size:0.75rem; color:#5C4A3E;">Jl. Pemuda No. 10, Wonosobo</span>' +
-                        '</div>'
-                    );
-
-                    // Re-invalidate size to ensure clean render inside flex/grid containers
-                    setTimeout(() => {
-                        footerMap.invalidateSize();
-                    }, 400);
-                } catch (err) {
-                    console.warn('Leaflet map initialization warning:', err);
+            @if(config('services.google_maps.key'))
+                window.initFooterGoogleMap = function () {
+                    if (!footerMapEl || typeof google === 'undefined') return;
+                    const pos = { lat: lat, lng: lng };
+                    const map = new google.maps.Map(footerMapEl, {
+                        center: pos,
+                        zoom: 17,
+                        mapTypeControl: false,
+                        streetViewControl: false
+                    });
+                    const marker = new google.maps.Marker({
+                        position: pos,
+                        map: map,
+                        title: 'Gereja Katolik Santo Paulus Wonosobo'
+                    });
+                    const infoWindow = new google.maps.InfoWindow({ content: popupHtml });
+                    marker.addListener('click', function () {
+                        infoWindow.open(map, marker);
+                    });
+                };
+                if (typeof google !== 'undefined' && google.maps) {
+                    window.initFooterGoogleMap();
                 }
-            }
+            @else
+                if (footerMapEl && typeof L !== 'undefined') {
+                    try {
+                        const footerMap = L.map('footerMap', {
+                            scrollWheelZoom: false,
+                            attributionControl: false
+                        }).setView([lat, lng], 17);
+
+                        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 19
+                        }).addTo(footerMap);
+
+                        const marker = L.marker([lat, lng]).addTo(footerMap);
+                        marker.bindPopup(popupHtml);
+
+                        // Re-invalidate size to ensure clean render inside flex/grid containers
+                        setTimeout(() => {
+                            footerMap.invalidateSize();
+                        }, 400);
+                    } catch (err) {
+                        console.warn('Leaflet map initialization warning:', err);
+                    }
+                }
+            @endif
         });
     </script>
     @stack('scripts')
+    @if(config('services.google_maps.key'))
+        <script>
+            window.initParokiMaps = function () {
+                if (typeof window.initFooterGoogleMap === 'function') window.initFooterGoogleMap();
+                if (typeof window.initProfilGoogleMap === 'function') window.initProfilGoogleMap();
+            };
+        </script>
+        <script async defer src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&callback=initParokiMaps"></script>
+    @endif
 </body>
 </html>
 

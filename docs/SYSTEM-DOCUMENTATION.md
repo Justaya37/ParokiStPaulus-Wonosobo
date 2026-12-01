@@ -321,7 +321,7 @@ Nomor telepon sekretariat diformat secara otomatis menjadi pranala protokol What
 - **Letak Integrasi**: Top Bar publik, Footer website, dan halaman Profil Paroki.
 
 ### 6.2 Integrasi Peta Lokasi (OpenStreetMap & Google Maps)
-- **OpenStreetMap (Leaflet.js)**: Widget peta interaktif mandiri yang disematkan pada Footer dan halaman Profil di koordinat `-7.3585, 109.9015` tanpa memerlukan biaya langganan API key.
+- **OpenStreetMap (Leaflet.js)**: Widget peta interaktif mandiri yang disematkan pada Footer dan halaman Profil di koordinat `-7.3563415, 109.9027905` (zoom level 17) tanpa memerlukan biaya langganan API key.
 - **Google Maps Navigation**: Tombol "Buka di Google Maps" menggunakan skema pencarian resmi:
   `https://www.google.com/maps/search/?api=1&query=Gereja+Katolik+Santo+Paulus+Wonosobo+Jl.+Pemuda+No.10+Wonosobo`
 
