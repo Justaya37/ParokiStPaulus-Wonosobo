@@ -47,38 +47,38 @@ class RoleAndUserSeeder extends Seeder
         // Password can be overridden via environment variables for security in production
         $defaultPassword = env('INITIAL_APP_PASSWORD', 'ParokiWonosobo2026!');
 
-        User::firstOrCreate(
-            ['email' => 'admin@parokiwonosobo.org'],
+        $seedUsers = [
             [
+                'email' => 'admin@parokiwonosobo.org',
                 'role_id' => $adminRole->id,
                 'name' => 'Sekretariat Paroki St. Paulus',
-                'password' => Hash::make($defaultPassword),
                 'no_hp' => '081234567890',
-                'status_aktif' => true,
-            ]
-        );
-
-        User::firstOrCreate(
-            ['email' => 'romo@parokiwonosobo.org'],
+            ],
             [
+                'email' => 'romo@parokiwonosobo.org',
                 'role_id' => $romoRole->id,
                 'name' => 'Romo Paroki Santo Paulus',
-                'password' => Hash::make($defaultPassword),
                 'no_hp' => '081234567891',
-                'status_aktif' => true,
-            ]
-        );
-
-        User::firstOrCreate(
-            ['email' => 'komsos@parokiwonosobo.org'],
+            ],
             [
+                'email' => 'komsos@parokiwonosobo.org',
                 'role_id' => $komsosRole->id,
                 'name' => 'Tim Komsos & OMK Wonosobo',
-                'password' => Hash::make($defaultPassword),
                 'no_hp' => '081234567892',
-                'status_aktif' => true,
-            ]
-        );
+            ],
+        ];
+
+        foreach ($seedUsers as $seedUser) {
+            $user = User::firstOrNew(['email' => $seedUser['email']]);
+            if (!$user->exists) {
+                $user->name = $seedUser['name'];
+                $user->password = Hash::make($defaultPassword);
+                $user->no_hp = $seedUser['no_hp'];
+                $user->role_id = $seedUser['role_id'];
+                $user->status_aktif = true;
+                $user->save();
+            }
+        }
     }
 }
 

@@ -198,7 +198,7 @@
                         <i class="fa-solid fa-bars"></i>
                     </button>
                     <div style="font-size: 0.9rem; color: var(--color-text-secondary);">
-                        <a href="{{ route('public.index') }}" target="_blank" style="color: var(--color-primary); font-weight: 500;">
+                        <a href="{{ route('public.index') }}" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary); font-weight: 500;">
                             <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Website Publik
                         </a>
                     </div>

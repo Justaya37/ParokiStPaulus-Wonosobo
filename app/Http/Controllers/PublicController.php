@@ -158,7 +158,7 @@ class PublicController extends Controller
 
     public function agendaDetail($slug)
     {
-        $agenda = AgendaKegiatan::where('slug', $slug)->firstOrFail();
+        $agenda = AgendaKegiatan::aktif()->where('slug', $slug)->firstOrFail();
         return view('public.agenda_detail', compact('agenda'));
     }
 

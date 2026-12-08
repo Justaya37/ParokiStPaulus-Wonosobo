@@ -73,7 +73,7 @@ class ErrorReporterService
     protected static function dispatchWebhook(ErrorLog $errorLog, Throwable $e): void
     {
         try {
-            $webhookUrl = trim((string) env('ERROR_REPORT_WEBHOOK_URL', ''));
+            $webhookUrl = trim((string) config('services.error_report.webhook_url', ''));
             if (empty($webhookUrl) || !filter_var($webhookUrl, FILTER_VALIDATE_URL)) {
                 return;
             }

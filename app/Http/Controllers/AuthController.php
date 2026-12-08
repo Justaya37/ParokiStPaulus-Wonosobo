@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -30,6 +32,17 @@ class AuthController extends Controller
             'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
+        $throttleKey = Str::transliterate(Str::lower($credentials['email']) . '|' . $request->ip());
+        $maxAttempts = 5;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => "Terlalu banyak percobaan login yang gagal. Silakan coba lagi dalam {$seconds} detik.",
+            ])->onlyInput('email');
+        }
+
         $remember = $request->boolean('remember');
 
         if (Auth::attempt($credentials, $remember)) {
@@ -39,12 +52,14 @@ class AuthController extends Controller
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
+                RateLimiter::hit($throttleKey, 60);
 
                 return back()->withErrors([
                     'email' => 'Akun Anda sedang dinonaktifkan oleh sekretariat.',
                 ]);
             }
 
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
             $targetRoute = $user->isRomoParoki() ? route('romo.renungan.index') : route('dashboard.index');
@@ -52,6 +67,8 @@ class AuthController extends Controller
             return redirect()->intended($targetRoute)
                 ->with('success', 'Selamat datang kembali, ' . $user->name . '!');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'Email atau kata sandi yang Anda masukkan salah.',

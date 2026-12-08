@@ -257,10 +257,16 @@ class AdminSekretariatController extends Controller
             'no_hp' => 'nullable|string|max:30',
         ]);
 
-        $data['password'] = Hash::make($data['password']);
-        $data['status_aktif'] = $request->has('status_aktif');
+        $user = new User([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'no_hp' => $data['no_hp'] ?? null,
+        ]);
+        $user->role_id = $data['role_id'];
+        $user->status_aktif = $request->has('status_aktif');
+        $user->save();
 
-        $user = User::create($data);
         AuditLog::log('CREATE', 'User', $user->id, null, ['name' => $user->name, 'email' => $user->email, 'role_id' => $user->role_id]);
 
         return redirect()->route('admin.users.index')->with('success', 'Akun pengguna berhasil didaftarkan.');
@@ -309,6 +315,10 @@ class AdminSekretariatController extends Controller
 
     public function simulateError()
     {
+        if (!app()->environment(['local', 'testing'])) {
+            abort(403, 'Fitur simulasi error hanya diaktifkan pada lingkungan pengembangan lokal.');
+        }
+
         try {
             // Simulasi error runtime terencana untuk kebutuhan demonstrasi UAS
             throw new \RuntimeException("SIMULASI ERROR SERVER (UAS): Terjadi kegagalan koneksi ke API eksternal peribadatan.");

@@ -42,7 +42,7 @@ Route::name('public.')->group(function () {
 // 2. AUTENTIKASI (LOGIN & LOGOUT)
 // ==========================================
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:30,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // ==========================================
@@ -161,9 +161,11 @@ Route::middleware(['auth'])->prefix('dashboard')->group(function () {
         // Galeri & Foto
         Route::get('/galeri', [TimKomsosController::class, 'galeriIndex'])->name('galeri.index');
         Route::post('/galeri', [TimKomsosController::class, 'galeriStore'])->name('galeri.store');
-        Route::get('/galeri/{id}', [TimKomsosController::class, 'galeriShow'])->name('galeri.show');
-        Route::post('/galeri/{albumId}/upload', [TimKomsosController::class, 'galeriFotoUpload'])->name('galeri.upload');
-        Route::delete('/galeri/foto/{fotoId}', [TimKomsosController::class, 'galeriFotoDestroy'])->name('galeri.foto.destroy');
+        Route::get('/galeri/{id}', [TimKomsosController::class, 'galeriShow'])->whereNumber('id')->name('galeri.show');
+        Route::patch('/galeri/{id}/toggle-status', [TimKomsosController::class, 'galeriToggleStatus'])->whereNumber('id')->name('galeri.toggle_status');
+        Route::delete('/galeri/{id}', [TimKomsosController::class, 'galeriDestroy'])->whereNumber('id')->name('galeri.destroy');
+        Route::post('/galeri/{albumId}/upload', [TimKomsosController::class, 'galeriFotoUpload'])->whereNumber('albumId')->name('galeri.upload');
+        Route::delete('/galeri/foto/{fotoId}', [TimKomsosController::class, 'galeriFotoDestroy'])->whereNumber('fotoId')->name('galeri.foto.destroy');
     });
 
 });

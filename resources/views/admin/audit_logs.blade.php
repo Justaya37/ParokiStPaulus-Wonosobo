@@ -11,13 +11,15 @@
         </p>
     </div>
     <div style="display: flex; gap: 0.75rem; align-items: center;">
-        <form action="{{ route('admin.audit_logs.simulate_error') }}" method="POST" onsubmit="return confirm('Picu simulasi error server untuk pengujian pelaporan otomatis?');">
-            @csrf
-            <button type="submit" class="btn-paroki btn-danger btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;" title="Uji coba penanganan dan pelaporan error server untuk demo UAS">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-                <span>Simulasi Error (Demo UAS)</span>
-            </button>
-        </form>
+        @if(app()->environment(['local', 'testing']))
+            <form action="{{ route('admin.audit_logs.simulate_error') }}" method="POST" onsubmit="return confirm('Picu simulasi error server untuk pengujian pelaporan otomatis?');">
+                @csrf
+                <button type="submit" class="btn-paroki btn-danger btn-sm" style="display: inline-flex; align-items: center; gap: 0.4rem;" title="Uji coba penanganan dan pelaporan error server untuk demo UAS">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Simulasi Error (Demo UAS)</span>
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -155,7 +157,7 @@
             Setiap exception dan kegagalan aplikasi otomatis dicatat ke tabel <code>error_logs</code>, berkas <code>storage/logs/laravel.log</code>, serta Webhook notifikasi developer (Discord/Slack).
         </div>
         <div>
-            @if(env('ERROR_REPORT_WEBHOOK_URL'))
+            @if(config('services.error_report.webhook_url'))
                 <span class="badge-paroki badge-published" style="font-size: 0.75rem;">
                     <i class="fa-solid fa-link" style="margin-right: 0.25rem;"></i> Webhook Aktif
                 </span>

@@ -29,7 +29,7 @@
         <div style="max-width: 860px; margin: 0 auto;">
             <div class="card-paroki" style="padding: 1rem; text-align: center; border-radius: var(--radius-lg); overflow: hidden;">
                 @if(Storage::disk('public')->exists($singleFoto->file_path))
-                    <div style="background-color: var(--color-surface); border-radius: var(--radius-md); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="openLightbox('{{ asset('storage/' . $singleFoto->file_path) }}', '{{ addslashes($singleFoto->caption ?? $album->judul) }}')">
+                    <div class="js-lightbox-trigger" data-src="{{ asset('storage/' . $singleFoto->file_path) }}" data-caption="{{ $singleFoto->caption ?? $album->judul }}" role="button" tabindex="0" style="background-color: var(--color-surface); border-radius: var(--radius-md); overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer;">
                         <img src="{{ asset('storage/' . $singleFoto->file_path) }}" 
                              alt="{{ $singleFoto->caption ?? $album->judul }}" 
                              style="width: 100%; max-width: 100%; height: auto; max-height: 75vh; object-fit: contain; display: block; margin: 0 auto; border-radius: var(--radius-md);">
@@ -62,7 +62,7 @@
             @foreach($album->fotos as $f)
                 <div class="card-paroki" style="padding: 0.75rem; border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between;">
                     <div>
-                        <div class="aspect-4-3" style="border-radius: var(--radius-md); cursor: pointer;" onclick="openLightbox('{{ asset('storage/' . $f->file_path) }}', '{{ addslashes($f->caption ?? $album->judul) }}')">
+                        <div class="aspect-4-3 js-lightbox-trigger" data-src="{{ asset('storage/' . $f->file_path) }}" data-caption="{{ $f->caption ?? $album->judul }}" role="button" tabindex="0" style="border-radius: var(--radius-md); cursor: pointer;">
                             @if(Storage::disk('public')->exists($f->file_path))
                                 <img src="{{ asset('storage/' . $f->file_path) }}" alt="{{ $f->caption ?? 'Foto Galeri' }}" class="galeri-img-cover">
                             @else
@@ -79,7 +79,7 @@
                         @endif
                     </div>
                     <div style="margin-top: 0.75rem; text-align: right;">
-                        <button type="button" class="btn-paroki btn-secondary btn-sm" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="openLightbox('{{ asset('storage/' . $f->file_path) }}', '{{ addslashes($f->caption ?? $album->judul) }}')">
+                        <button type="button" class="btn-paroki btn-secondary btn-sm js-lightbox-trigger" data-src="{{ asset('storage/' . $f->file_path) }}" data-caption="{{ $f->caption ?? $album->judul }}" style="font-size: 0.75rem; padding: 0.3rem 0.6rem;">
                             <i class="fa-solid fa-expand"></i> Perbesar
                         </button>
                     </div>
@@ -95,9 +95,9 @@
 </div>
 
 <!-- Lightbox Modal -->
-<div id="galeriLightbox" class="lightbox-modal" onclick="closeLightbox(event)">
-    <div class="lightbox-content" onclick="event.stopPropagation()">
-        <button type="button" class="lightbox-close" onclick="closeLightbox()" aria-label="Tutup Foto">
+<div id="galeriLightbox" class="lightbox-modal">
+    <div id="galeriLightboxContent" class="lightbox-content">
+        <button type="button" id="galeriLightboxClose" class="lightbox-close" aria-label="Tutup Foto">
             <i class="fa-solid fa-xmark"></i>
         </button>
         <img id="lightboxImage" src="" alt="Tampilan Penuh Foto" class="lightbox-img">
@@ -111,20 +111,49 @@
         const modal = document.getElementById('galeriLightbox');
         const img = document.getElementById('lightboxImage');
         const cap = document.getElementById('lightboxCaption');
-        
+
         img.src = src;
         cap.textContent = caption || '';
         modal.classList.add('active');
         document.body.style.overflow = 'hidden';
     }
 
-    function closeLightbox(e) {
-        if (!e || e.target === document.getElementById('galeriLightbox') || e.target.closest('.lightbox-close')) {
-            const modal = document.getElementById('galeriLightbox');
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        }
+    function closeLightbox() {
+        const modal = document.getElementById('galeriLightbox');
+        modal.classList.remove('active');
+        document.body.style.overflow = '';
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('galeriLightbox');
+        const closeBtn = document.getElementById('galeriLightboxClose');
+
+        document.querySelectorAll('.js-lightbox-trigger').forEach(function (el) {
+            el.addEventListener('click', function () {
+                openLightbox(el.dataset.src || '', el.dataset.caption || '');
+            });
+            el.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openLightbox(el.dataset.src || '', el.dataset.caption || '');
+                }
+            });
+        });
+
+        if (modal) {
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) {
+                    closeLightbox();
+                }
+            });
+        }
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+                closeLightbox();
+            });
+        }
+    });
 
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {

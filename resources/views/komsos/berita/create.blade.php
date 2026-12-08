@@ -58,7 +58,7 @@
 
         <div class="form-group">
             <label class="form-label" for="isi">Isi Berita Lengkap *</label>
-            <textarea name="isi" id="isi" class="form-control" rows="12" required placeholder="Tuliskan berita lengkap...">{!! old('isi') !!}</textarea>
+            <textarea name="isi" id="isi" class="form-control" rows="12" required placeholder="Tuliskan berita lengkap...">{{ old('isi') }}</textarea>
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">

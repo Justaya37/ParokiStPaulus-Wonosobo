@@ -39,4 +39,8 @@ return [
         'key' => env('GOOGLE_MAPS_API_KEY'),
     ],
 
+    'error_report' => [
+        'webhook_url' => env('ERROR_REPORT_WEBHOOK_URL'),
+    ],
+
 ];

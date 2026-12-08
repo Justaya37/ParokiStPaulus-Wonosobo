@@ -38,6 +38,12 @@ class TimKomsosController extends Controller
             'caption_gambar' => 'nullable|string|max:255',
             'status' => 'required|in:draft,published',
             'gambar_sampul' => 'nullable|image|max:4096', // Max 4MB
+        ], [
+            'judul.required' => 'Judul berita wajib diisi.',
+            'kategori_berita_id.required' => 'Kategori berita wajib dipilih.',
+            'isi.required' => 'Isi berita wajib diisi.',
+            'gambar_sampul.image' => 'Berkas gambar sampul harus berupa gambar yang valid (JPG, PNG, GIF, BMP, atau WEBP).',
+            'gambar_sampul.max' => 'Ukuran gambar sampul maksimal 4MB.',
         ]);
 
         $data['slug'] = Str::slug($data['judul']) . '-' . Str::random(5);
@@ -74,6 +80,12 @@ class TimKomsosController extends Controller
             'caption_gambar' => 'nullable|string|max:255',
             'status' => 'required|in:draft,published',
             'gambar_sampul' => 'nullable|image|max:4096',
+        ], [
+            'judul.required' => 'Judul berita wajib diisi.',
+            'kategori_berita_id.required' => 'Kategori berita wajib dipilih.',
+            'isi.required' => 'Isi berita wajib diisi.',
+            'gambar_sampul.image' => 'Berkas gambar sampul harus berupa gambar yang valid (JPG, PNG, GIF, BMP, atau WEBP).',
+            'gambar_sampul.max' => 'Ukuran gambar sampul maksimal 4MB.',
         ]);
 
         if ($request->hasFile('gambar_sampul')) {
@@ -168,6 +180,47 @@ class TimKomsosController extends Controller
         return view('komsos.galeri.show', compact('album'));
     }
 
+    public function galeriToggleStatus($id)
+    {
+        $album = GaleriAlbum::findOrFail($id);
+        $oldStatus = $album->status;
+        $newStatus = $oldStatus === 'published' ? 'draft' : 'published';
+
+        $album->update(['status' => $newStatus]);
+
+        AuditLog::log('UPDATE', 'GaleriAlbum', $album->id, ['status' => $oldStatus], ['status' => $newStatus]);
+
+        $message = $newStatus === 'published'
+            ? "Album \"{$album->judul}\" berhasil dipublikasikan ke website publik."
+            : "Album \"{$album->judul}\" berhasil diarsipkan dan disembunyikan dari halaman publik.";
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    public function galeriDestroy($id)
+    {
+        $album = GaleriAlbum::with('fotos')->findOrFail($id);
+        $old = $album->toArray();
+
+        if ($album->cover_foto && Storage::disk('public')->exists($album->cover_foto)) {
+            Storage::disk('public')->delete($album->cover_foto);
+        }
+
+        foreach ($album->fotos as $foto) {
+            if ($foto->file_path && Storage::disk('public')->exists($foto->file_path)) {
+                Storage::disk('public')->delete($foto->file_path);
+            }
+        }
+
+        $album->fotos()->delete();
+        $album->delete();
+
+        AuditLog::log('DELETE', 'GaleriAlbum', $id, $old, null);
+
+        return redirect()->route('komsos.galeri.index')
+            ->with('success', "Album \"{$old['judul']}\" beserta seluruh fotonya berhasil dihapus.");
+    }
+
     public function galeriFotoUpload(Request $request, $albumId)
     {
         $album = GaleriAlbum::findOrFail($albumId);
@@ -175,6 +228,10 @@ class TimKomsosController extends Controller
         $request->validate([
             'foto' => 'required|image|max:8192', // Max 8MB
             'caption' => 'nullable|string|max:255',
+        ], [
+            'foto.required' => 'Berkas foto wajib dipilih.',
+            'foto.image' => 'Berkas yang diunggah harus berupa gambar yang valid (JPG, PNG, GIF, BMP, atau WEBP).',
+            'foto.max' => 'Ukuran berkas foto maksimal 8MB.',
         ]);
 
         $path = $request->file('foto')->store('galeri', 'public');
@@ -192,13 +249,16 @@ class TimKomsosController extends Controller
     {
         $foto = GaleriFoto::findOrFail($fotoId);
         $albumId = $foto->galeri_album_id;
+        $old = $foto->toArray();
 
-        if (Storage::disk('public')->exists($foto->file_path)) {
+        if ($foto->file_path && Storage::disk('public')->exists($foto->file_path)) {
             Storage::disk('public')->delete($foto->file_path);
         }
 
         $foto->delete();
-        return redirect()->route('komsos.galeri.show', $albumId)->with('success', 'Foto berhasil dihapus.');
+        AuditLog::log('DELETE', 'GaleriFoto', $fotoId, $old, null);
+
+        return redirect()->route('komsos.galeri.show', $albumId)->with('success', 'Foto berhasil dihapus dari album.');
     }
 }
 
